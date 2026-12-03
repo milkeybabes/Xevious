@@ -2,7 +2,7 @@
 ## The architecture of a continuous battlefield
 
 **A technical study of Namco's 1982 arcade game and its native Python translation**  
-V07c · December 2026
+December 2026
 
 <p align="center"><img src="docs/images/genesis-gameplay.png" alt="Andor Genesis rendered by the Python gameplay engine" width="336"></p>
 
@@ -102,7 +102,7 @@ scroll_register = ((counter + 0x80) >> 5) & 0x1ff
 
 One pixel every two ticks gives approximately **30.3 pixels per second**. Every time the counter's upper byte changes, another row of 32 tile entries is fetched. This is a row every 16 ticks at normal speed. The renderer crops the circular tilemap and rotates the composed image; it does not move every terrain pixel in software at each update. Only dirty tile entries need to be re-rendered into the background buffer.
 
-The original hardware-oriented routines prepare sprite shadow RAM and later transfer it to display RAM. SUB `$0218` similarly transfers the prepared scroll register. V07c models this with `sprite_shadow`, `sprite_latch`, `terrain.shadow` and `terrain.latch`. It presents the latched state rather than directly rendering newly calculated object positions. This retains the important separation of simulation and presentation without simulating each CPU's bus cycles.
+The original hardware-oriented routines prepare sprite shadow RAM and later transfer it to display RAM. SUB `$0218` similarly transfers the prepared scroll register. The Python engine models this with `sprite_shadow`, `sprite_latch`, `terrain.shadow` and `terrain.latch`. It presents the latched state rather than directly rendering newly calculated object positions. This retains the important separation of simulation and presentation without simulating each CPU's bus cycles.
 
 ### 3.1 — A one-pixel programming quirk
 
@@ -118,7 +118,7 @@ The correction leaves actual collision coordinates, RNG calls and scores untouch
 
 ## 4 — Event scripts and adaptive difficulty
 
-SUB `$068F` processes a row-triggered object record; `$06AA` dispatches its type to the appropriate handler. A record can create an installation, change a firing mask or modify the airborne enemy mix rather than create anything visible. The original tables occupy compact byte streams with variable-length payloads. V07c pre-parses them into 748 records, preserving original source addresses for diagnostics.
+SUB `$068F` processes a row-triggered object record; `$06AA` dispatches its type to the appropriate handler. A record can create an installation, change a firing mask or modify the airborne enemy mix rather than create anything visible. The original tables occupy compact byte streams with variable-length payloads. The Python engine pre-parses them into 748 records, preserving original source addresses for diagnostics.
 
 | Handler | Example action |
 |---|---|
@@ -160,7 +160,7 @@ The engine's angle lookup uses the ratio of the smaller to the larger absolute d
 
 ![Air path atlas one](docs/images/air-paths-1.png)
 
-*Figure 5. Actual V07c trajectories from isolated object handlers. The outlined rectangle is 224 × 288 pixels; the triangle is a fixed Solvalou. Open circle = start, cross = last sampled point, dots = 24 logic ticks, orange arrows = projectile launch directions. Each panel identifies the seed. Paths include off-screen entry/exit and are examples, not universal formations.*
+*Figure 5. Actual Python-generated trajectories from isolated object handlers. The outlined rectangle is 224 × 288 pixels; the triangle is a fixed Solvalou. Open circle = start, cross = last sampled point, dots = 24 logic ticks, orange arrows = projectile launch directions. Each panel identifies the seed. Paths include off-screen entry/exit and are examples, not universal formations.*
 
 | Enemy / code | Behaviour |
 |---|---|
@@ -175,7 +175,7 @@ The engine's angle lookup uses the ratio of the smaller to the larger absolute d
 
 ![Air path atlas two](docs/images/air-paths-2.png)
 
-*Figure 6. Additional actual V07c traces, same coordinate system as Figure 5. Amber path segments indicate a non-active teleport or self-explosion phase. Orange arrows show firing directions rather than full bullet paths. Seed and fixed player position deliberately isolate each behaviour.*
+*Figure 6. Additional Python-generated traces, same coordinate system as Figure 5. Amber path segments indicate a non-active teleport or self-explosion phase. Orange arrows show firing directions rather than full bullet paths. Seed and fixed player position deliberately isolate each behaviour.*
 
 | Enemy / code | Behaviour |
 |---|---|
@@ -188,9 +188,9 @@ These are 18 independently spawned variants from the final code. Brag Spario is 
 
 ![Brag Spario fragment trajectories](docs/images/brag-spario.png)
 
-*Supplement to Figure 6. Parent and four fragments sampled from V07c using seed `$F6EE`, with a fixed player and sufficient free slots. Dots mark 12 ticks. The separate fragment motion is not a universal attack formation.*
+*Supplement to Figure 6. Parent and four fragments sampled from the Python engine using seed `$F6EE`, with a fixed player and sufficient free slots. Dots mark 12 ticks. The separate fragment motion is not a universal attack formation.*
 
- Sheonite is present in the source but omitted from V07c, so there is no invented trajectory for it here. The atlases isolate one enemy at a time, use a fixed player position and selected seeds, cap each sample at 600 ticks, and use representative masks; they are not a reproduction of a full multi-enemy encounter. The underlying source routines include MAIN `$2000–$2897`, `$340D` and the handler table. Some implementation details are not yet MAME-verified.
+ Sheonite is present in the source but not implemented in the Python translation, so there is no invented trajectory for it here. The atlases isolate one enemy at a time, use a fixed player position and selected seeds, cap each sample at 600 ticks, and use representative masks; they are not a reproduction of a full multi-enemy encounter. The underlying source routines include MAIN `$2000–$2897`, `$340D` and the handler table. Some implementation details are not yet MAME-verified.
 
 ## 6 — Ground objects and path scripts
 
@@ -202,7 +202,7 @@ Many ground objects simply share the terrain's velocity. Others open and fire, c
 
 ![Ground path traces](docs/images/ground-paths.png)
 
-*Figure 8. Isolated V07c ground/hazard traces. Dots every 48 ticks reveal differences in speed; the Grobda's crosshair trigger is deliberately applied at tick 80. Domogram uses an actual scheduled vector script. These traces are screen-relative, so the terrain is scrolling even when an installation is stationary in world space.*
+*Figure 8. Isolated Python ground-object and hazard traces. Dots every 48 ticks reveal differences in speed; the Grobda's crosshair trigger is deliberately applied at tick 80. Domogram uses an actual scheduled vector script. These traces are screen-relative, so the terrain is scrolling even when an installation is stationary in world space.*
 
 Static scenery does not require a unique movement path. Combining common motion with differing firing rules, vulnerability and point values creates a family of targets at low program cost. Multi-part installations add another level of interaction: destruction can modify the value or behaviour of a neighbouring part. Hidden Sol towers and bonus flags also reward ground exploration rather than only airborne survival.
 
@@ -220,7 +220,7 @@ target.x -= 2 * scroll_delta
 
 ![Bomb interception plot](docs/images/bomb-trajectory.png)
 
-*Figure 9. Displacement calculated from the actual V07c arithmetic, from bomb creation. The two curves cross on tick 35; the input-to-creation delay is separate. The resulting impact is evaluated against the ground targets, not the airborne collision plane.*
+*Figure 9. Displacement calculated from the actual Python engine arithmetic, from bomb creation. The two curves cross on tick 35; the input-to-creation delay is separate. The resulting impact is evaluated against the ground targets, not the airborne collision plane.*
 
 ### 7.1 — Bacura: a barrier, not a target
 
@@ -235,7 +235,7 @@ flowchart LR
     E --> F[Release shot slot; zero points]
 ```
 
-The V05a correction came directly from a player observation: the earlier version allowed shots to pass straight through. It illustrates the value of matching special collision semantics rather than merely copying the appearance of the sprites.
+The correction came directly from a player observation: the earlier version allowed shots to pass straight through. It illustrates the value of matching special collision semantics rather than merely copying the appearance of the sprites.
 
 ## 8 — Andor Genesis: a sprite mosaic
 
@@ -245,7 +245,7 @@ The largest visual object is actually a collection of smaller sprites. The origi
 
 *Figure 10. Actual sprite cells assembled at the offsets in `boss.py`. Left: nine 32 × 32 hull pieces in slots 1–9. Centre: four gun ports and central core in slots 10–14. Right: combined 96 × 96 mosaic. Slot 15 is the shared position controller.*
 
-The nine large pieces require four 16 × 16 cells each; the five small targets each require one, for 41 cell placements. Instead of letting all components independently integrate their movement, the controller adds constant offsets to one shared position each tick. The components cannot drift apart through differing fractional phases. Ports remain individual collision and firing objects, so the player can destroy them separately (1,000 points each) or destroy the central core (4,000 points). Destroying the core also destroys remaining ports, without awarding all their base points automatically in V07c. The controller moves through entrance, hold, retreat or destroyed states; the Bragza escape animation follows a destroyed core.
+The nine large pieces require four 16 × 16 cells each; the five small targets each require one, for 41 cell placements. Instead of letting all components independently integrate their movement, the controller adds constant offsets to one shared position each tick. The components cannot drift apart through differing fractional phases. Ports remain individual collision and firing objects, so the player can destroy them separately (1,000 points each) or destroy the central core (4,000 points). Destroying the core also destroys remaining ports, without awarding all their base points automatically in the Python implementation. The controller moves through entrance, hold, retreat or destroyed states; the Bragza escape animation follows a destroyed core.
 
 | Area | Arrival row(s) | Departure row(s) |
 |---:|---|---|
@@ -253,13 +253,13 @@ The nine large pieces require four 16 × 16 cells each; the five small targets e
 | 9 | `$83` | `$20` |
 | 14 | `$E3`, `$67` | `$BB`, `$33` |
 
-The original reverse-engineering notes also identify an uninitialised point value on the invisible controller. V07c models the stale slot-15 points when the core is destroyed; precise scoring across all original encounter histories remains unverified.
+The original reverse-engineering notes also identify an uninitialised point value on the invisible controller. The Python engine models the stale slot-15 points when the core is destroyed; precise scoring across all original encounter histories remains unverified.
 
 ## 9 — The arcade experience
 
 ![Cabinet presentation screens](docs/images/cabinet-screens.png)
 
-*Figure 11. Screens rendered by the V07 cabinet engine during development.*
+*Figure 11. Screens rendered by the Python cabinet engine.*
 
 The final implementation separates cabinet presentation and player records from direct gameplay. The title and demo cycle, credits, one- and two-player selection, ready message, death delay, score entry and table are represented as explicit states.
 
@@ -286,14 +286,14 @@ Name entry accepts tied scores ahead of an existing equal score, supports ten ch
 
 The project followed incremental translation, automated checks and human comparison against MAME. Scroll registers, map rows, object scheduling addresses, scores, RNG states and framebuffer CRCs were included in traces. Visual recordings use uncompressed BGR24 AVI at 2000/33 Hz, allowing frame-by-frame inspection without the earlier incompatible FFV1 encoding.
 
-The documented development results include 58 automated tests for the final V07c baseline, a 69,632-frame direct-mode comparison between the V06 and V07 engines, and a long continuous run through all 16 areas and into Area 7 again. A real player test reached Area 12 at frame 48,445. These are evidence of specific regression coverage, not proof of complete arcade parity. The final source package was cleaned without changing gameplay code.
+The documented development results include 58 automated regression tests for the final implementation, a 69,632-frame direct-mode regression comparison before and after the cabinet controller was added, and a long continuous run through all 16 areas and into Area 7 again. A real player test reached Area 12 at frame 48,445. These are evidence of specific regression coverage, not proof of complete arcade parity. The final source package was cleaned without changing gameplay code.
 
 The distinction between preservation and modernisation is important. We preserve the original fractional phase by default; `--fix` is an explicitly optional visual correction. We also distinguish locally extracted runtime assets from public redistribution rights. The source-only release requires a one-time asset preparation step. The native runtime does not need program ROMs or a CPU emulator.
 
 ### Known limits
 
 - Sheonite and the hidden Namco copyright Easter egg remain untranslated; the original boot self-test is not implemented.
-- Original CPU interleaving, precise demo and cabinet timings, collision edge cases and complete audio parity remain unverified. The V07c sound playback is sample-based.
+- Original CPU interleaving, precise demo and cabinet timings, collision edge cases and complete audio parity remain unverified. The Python sound playback is sample-based.
 - Enemy diagrams are deterministic samples of this implementation, not authoritative measurements of every arcade trajectory.
 - The paper and atlas use the actual local decoded graphics as requested; these illustrations, like the original assets and reference code, must only be published with appropriate rights.
 
@@ -305,10 +305,10 @@ The appeal of Xevious is not an elaborate formation editor or a huge store of be
 
 ## References
 
-**Primary sources inspected for this paper:** the supplied original Namco parent-set ROM data, the supplied `xevious-main_2.zip` repository snapshot, and the final V07c Python source with prepared assets. Original address references are Z80 addresses, not Python line numbers.
+**Primary sources inspected for this paper:** the supplied original Namco parent-set ROM data, the supplied `xevious-main_2.zip` repository snapshot, and the final Python source with prepared assets. Original address references are Z80 addresses, not Python line numbers.
 
 - Mark McDougall (tcdev), Jean-François Fabre (jotd) and contributors, [Xevious 68000 repository](https://github.com/jotd666/xevious): [main CPU Z80 disassembly](https://github.com/jotd666/xevious/blob/main/src/maincpu_z80.asm), [sub CPU Z80 disassembly](https://github.com/jotd666/xevious/blob/main/src/subcpu_z80.asm), [main CPU 68000 translation](https://github.com/jotd666/xevious/blob/main/src/xevious_main.68k), [sub CPU 68000 translation](https://github.com/jotd666/xevious/blob/main/src/xevious_sub.68k).
 - MAME project, [Xevious driver](https://github.com/mamedev/mame/blob/master/src/mame/namco/xevious.cpp), hardware reference and comparative gameplay.
-- V07c `core.py`, `air.py`, `combat.py`, `boss.py`, `video.py`, `cabinet.py`, `audio.py` and source-edition `extract_assets.py` — executable basis for the diagrams and implementation descriptions.
+- Python source files `core.py`, `air.py`, `combat.py`, `boss.py`, `video.py`, `cabinet.py`, `audio.py` and source-edition `extract_assets.py` — executable basis for the diagrams and implementation descriptions.
 
 Original Xevious engineering, artwork, audio and trademarks are acknowledged as the work and property of their respective creators and rights holders. This unofficial educational study does not assert redistribution rights. Rights-holder concerns will be reviewed promptly and disputed material removed or amended as appropriate.

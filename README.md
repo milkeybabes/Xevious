@@ -1,6 +1,6 @@
 # Xevious — a native Python translation
 
-**Namco, 1982 · Educational reconstruction, 2026 · V07c**
+**Namco, 1982 · Educational reconstruction, 2026**
 
 <p align="center"><img src="docs/images/cabinet-screens.png" alt="Title, demo, credit and high-score screens rendered by the Python project" width="720"></p>
 
@@ -60,7 +60,7 @@ runme.bat --avi xevious.avi
 
 - `--fix` removes the original one-pixel ground-object scrolling phase discrepancy, visually only. Without it, original behaviour is preserved.
 - `--lives` accepts 1, 2, 3 or 5 starting ships (default 3).
-- `--avi` records uncompressed BGR24 video at the native 224 × 288 resolution and 2000/33 Hz. FFmpeg must be on PATH. Audio is not included.
+- `--avi` records uncompressed BGR24 video at the native 224 × 288 resolution and 2000/33 Hz. Audio is not included. FFmpeg is required only for this optional recording feature, not for normal gameplay.
 - `--help` lists all other options, including direct area selection, frame limits, CSV tracing and high-score diagnostics.
 
 ## Explore the engineering
@@ -71,7 +71,7 @@ The game is much more than a scrolling image. A shared landscape, 748 area event
 
 **[Read the illustrated technical white paper](TECHNICAL.md)** — a deeper look at terrain encoding, enemy paths with real sprites, the mothership construction, fixed-point arithmetic, Bacura reflections and the process of validating the conversion.
 
-The final V07c baseline passed 58 automated tests before the packaging cleanup. This is a functional source-derived reconstruction, not a claim of complete arcade cycle or frame parity. The Sheonite pair, hidden copyright Easter egg and power-on self-test are not implemented. Some exact timing, sound hardware behaviour and collisions remain unverified.
+The final implementation passed 58 automated regression tests before the packaging cleanup. This is a functional source-derived reconstruction, not a claim of complete arcade cycle or frame parity. The Sheonite pair, hidden copyright Easter egg and power-on self-test are not implemented. Some exact timing, sound hardware behaviour and collisions remain unverified.
 
 ## Credits & references
 
